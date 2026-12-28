@@ -10,6 +10,8 @@
 #pragma once
 
 #include <map>
+#include <iterator>
+#include <iostream>
 #include "codac2_math.h"
 #include "codac2_TrajBase.h"
 #include "codac2_analytic_variables.h"
@@ -421,25 +423,66 @@ namespace codac2
     return os;
   }
 
+  /**
+   * \brief Unwraps a sampled periodic trajectory, preserving its sampling times.
+   * \param x Input trajectory.
+   * \param period Positive, finite period.
+   * \return The unwrapped trajectory. The first sample is unchanged.
+   *         Non-finite samples are preserved and restart the unwrapping.
+   */
+  inline SampledTraj<double> unwrap(const SampledTraj<double>& x, double period)
+  {
+    assert_release(std::isfinite(period) && period > 0.);
+    auto y = x;
+    if(!y.empty())
+      for(auto it = std::next(y.begin()); it != y.end(); ++it)
+        it->second = unwrap(it->second,std::prev(it)->second,period);
+
+    return y;
+  }
+
+  /**
+   * \brief Unwraps each component of a sampled vector trajectory independently.
+   * \param x Input trajectory.
+   * \param period Common positive, finite period.
+   * \return The unwrapped trajectory with the original sampling times.
+   *         Non-finite samples restart the unwrapping of the affected component.
+   */
+  inline SampledTraj<Vector> unwrap(const SampledTraj<Vector>& x, double period)
+  {
+    assert_release(std::isfinite(period) && period > 0.);
+    auto y = x;
+    if(!y.empty())
+      for(auto it = std::next(y.begin()); it != y.end(); ++it)
+        for(Index i = 0 ; i < y.size() ; i++)
+          it->second[i] = unwrap(it->second[i],std::prev(it)->second[i],period);
+
+    return y;
+  }
+
+  /**
+   * \brief Unwraps a sampled trajectory using an estimated period.
+   * \deprecated Use unwrap() with the actual period instead.
+   * \param x Input trajectory.
+   * \return The unwrapped trajectory using the legacy jump threshold.
+   */
   inline SampledTraj<double> continuous_traj(const SampledTraj<double>& x)
   {
+    std::cout << "continuous_traj(..) is deprecated." << std::endl;
+    std::cout << "Use unwrap(..) instead." << std::endl;
+
     SampledTraj<double> x_continuous;
-    const Interval periodicity = x.codomain();
+    double period = x.codomain().diam();
 
     double prev_xi = 0., value_mod = 0.;
 
     for(const auto& [ti,xi] : x)
     {
-      if(!x_continuous.empty())
-      {
-        if(prev_xi - xi > periodicity.diam()*0.9)
-          value_mod += periodicity.diam();
-        else if(prev_xi - xi < -periodicity.diam()*0.9)
-          value_mod -= periodicity.diam();
-      }
+      if(!x_continuous.empty() && std::abs(prev_xi-xi) > period*0.9)
+        value_mod += unwrap(xi,prev_xi,period)-xi;
 
       prev_xi = xi;
-      x_continuous.set(xi+value_mod, ti);
+      x_continuous.set(xi+value_mod,ti);
     }
 
     return x_continuous;

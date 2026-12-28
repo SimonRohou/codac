@@ -93,7 +93,9 @@ Common time domain
 Unwrapping periodic signals
 ---------------------------
 
-``continuous_traj()`` removes apparent jumps in a sampled scalar signal, for instance a heading crossing its angular discontinuity.
+``unwrap(x, period)`` removes apparent jumps in a sampled scalar or vector signal, for instance a heading crossing its angular discontinuity. Vector components are processed independently.
+
+The period must be specified explicitly, for instance ``unwrap(x,2.*PI)`` for angles in radians or ``unwrap(x,360.)`` for angles in degrees.
 
 .. tabs::
 
@@ -113,7 +115,7 @@ Unwrapping periodic signals
       :end-before: [traj-ops-continuous-end]
       :dedent: 4
 
-The function detects jumps between consecutive samples and corrects them using a period estimated from the observed values. This is particularly useful for trajectories representing angles. Since the period is estimated rather than specified, the correction may be approximate.
+The first sample and the sampling times are preserved. Each following sample is shifted by an integer multiple of the period to be as close as possible to the preceding unwrapped sample. This assumes that the actual variation between consecutive samples does not exceed half a period.
 
 Applying analytic functions
 ---------------------------

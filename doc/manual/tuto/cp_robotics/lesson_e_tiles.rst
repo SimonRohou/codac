@@ -396,7 +396,7 @@ The recorded heading and wheel-odometry trajectories are loaded from the files i
 .. admonition:: Exercise
 
   **E.7. Reconstruct the speed and heading trajectories.**
-  Using Eq. :eq:`eq-tile-odo`, reconstruct the speed trajectory :math:`x_4(\cdot)` from the two odometers, and reconstruct a heading trajectory. In the code below, the odometric heading is first computed from :math:`\dot x_3(t)=\frac{R_1}{R_2}(\dot u[1](t)-\dot u[0](t))`, then replaced by the directly measured heading.
+  Using Eq. :eq:`eq-tile-odo`, reconstruct the speed trajectory :math:`x_4(\cdot)` from the two odometers, and reconstruct a heading trajectory. In the code below, the odometric heading is first computed from :math:`\dot x_3(t)=\frac{R_1}{R_2}(\dot u[1](t)-\dot u[0](t))`, then replaced by the directly measured heading. Use ``unwrap()`` to remove angular jumps before interpolating the heading, specifying the period :math:`2\pi` since the measurements are expressed in radians.
 
   Use the following robot parameters and initial condition:
 

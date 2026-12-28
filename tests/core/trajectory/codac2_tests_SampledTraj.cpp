@@ -169,3 +169,29 @@ TEST_CASE("truncate_to_common_tdomain")
   CHECK(x(2.) == 2.); // interpolated boundary
   CHECK(y(4.) == Vector({4.,5.}));
 }
+
+TEST_CASE("unwrap")
+{
+  CHECK(unwrap(-179.,179.,360.) == 181.);
+  CHECK(unwrap(179.,-179.,360.) == -181.);
+  CHECK(Approx(unwrap(-PI+0.1,PI-0.1,2.*PI)) == PI+0.1);
+
+  SampledTraj<double> x({0.,1.,2.}, {179.,-179.,-177.});
+  auto y = unwrap(x,360.);
+  CHECK(y.tdomain() == x.tdomain());
+  CHECK(y.nb_samples() == x.nb_samples());
+  CHECK(y(0.) == 179.);
+  CHECK(y(0.5) == 180.);
+  CHECK(y(2.) == 183.);
+  CHECK(x(1.) == -179.);
+
+  SampledTraj<Vector> v({0.,1.}, {Vector({179.,-179.}),Vector({-179.,179.})});
+  auto w = unwrap(v,360.);
+  CHECK(w(0.5) == Vector({180.,-180.}));
+  CHECK(unwrap(SampledTraj<double>(),2.*PI).is_empty());
+
+  SampledTraj<double> legacy({0.,1.,2.}, {0.,6.,2.});
+  auto z = continuous_traj(legacy);
+  CHECK(z(1.) == 0.);
+  CHECK(z(2.) == -4.);
+}

@@ -150,5 +150,29 @@ class TestSampledTraj(unittest.TestCase):
     self.assertTrue(y(4.) == Vector([4.,5.]))
 
 
+  def test_unwrap(self):
+
+    self.assertEqual(unwrap(-179.,179.,360.),181.)
+    self.assertAlmostEqual(unwrap(-PI+0.1,PI-0.1,2.*PI),PI+0.1)
+
+    x = SampledTraj({0.:179.,1.:-179.,2.:-177.})
+    y = unwrap(x,360.)
+    self.assertEqual(y.tdomain(),x.tdomain())
+    self.assertEqual(y.nb_samples(),x.nb_samples())
+    self.assertEqual(y(0.5),180.)
+    self.assertEqual(y(2.),183.)
+    self.assertEqual(x(1.),-179.)
+    with self.assertRaises(TypeError):
+      unwrap(x)
+
+    v = SampledTraj({0.:Vector([179.,-179.]),1.:Vector([-179.,179.])})
+    w = unwrap(v,360.)
+    self.assertEqual(w(0.5),Vector([180.,-180.]))
+
+    self.assertTrue(unwrap(SampledTraj_Scalar(),2.*PI).is_empty())
+    legacy = continuous_traj(SampledTraj({0.:0.,1.:6.,2.:2.}))
+    self.assertEqual(legacy(2.),-4.)
+
+
 if __name__ ==  '__main__':
   unittest.main()

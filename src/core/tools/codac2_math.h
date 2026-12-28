@@ -12,6 +12,7 @@
 #include <gaol/gaol_interval.h>
 #include <numbers>
 #include <cmath>
+#include "codac2_assert.h"
 
 namespace codac2
 {
@@ -29,6 +30,23 @@ namespace codac2
   }();
 
   constexpr double PI = std::numbers::pi; // Need C++20
+
+  /**
+   * \brief Unwraps a periodic value relative to a reference.
+   * \param x Value to unwrap.
+   * \param ref Reference value.
+   * \param period Positive, finite period.
+   * \return The value congruent to \p x modulo \p period closest to \p ref.
+   *         If either value is not finite, returns \p x unchanged.
+   */
+  inline double unwrap(double x, double ref, double period)
+  {
+    assert_release(std::isfinite(period) && period > 0.);
+    if(!std::isfinite(x) || !std::isfinite(ref) || std::abs(x-ref) <= period/2.)
+      return x;
+
+    return ref+std::remainder(x-ref,period);
+  }
 
   template<typename T>
   requires std::is_arithmetic_v<T>

@@ -15,6 +15,7 @@
 #include <codac2_SampledTraj.h>
 #include <codac2_Traj_operator.h>
 #include <codac2_SampledTraj_operations.h>
+#include "codac2_py_math_docs.h" // Generated file from Doxygen XML (doxygen2docstring.py):
 #include "codac2_py_SampledTraj_docs.h" // Generated file from Doxygen XML (doxygen2docstring.py):
 #include "codac2_py_TrajBase_docs.h" // Generated file from Doxygen XML (doxygen2docstring.py):
 #include "codac2_py_SampledTraj_operations_docs.h" // Generated file from Doxygen XML (doxygen2docstring.py):
@@ -254,6 +255,18 @@ void export_SampledTraj(py::module& m)
   auto py_SampledTraj_Matrix = _export_SampledTraj<Matrix>(m, "SampledTraj_Matrix");
 
   add_traj_operators<double>(py_SampledTraj_double);
+
+  m.def("unwrap", (double (*)(double,double,double)) &codac2::unwrap,
+    DOUBLE_UNWRAP_DOUBLE_DOUBLE_DOUBLE,
+    "x"_a, "ref"_a, "period"_a);
+
+  m.def("unwrap", (SampledTraj<double> (*)(const SampledTraj<double>&,double)) &codac2::unwrap,
+    SAMPLEDTRAJ_DOUBLE_UNWRAP_CONST_SAMPLEDTRAJ_DOUBLE_REF_DOUBLE,
+    "x"_a, "period"_a);
+
+  m.def("unwrap", (SampledTraj<Vector> (*)(const SampledTraj<Vector>&,double)) &codac2::unwrap,
+    SAMPLEDTRAJ_VECTOR_UNWRAP_CONST_SAMPLEDTRAJ_VECTOR_REF_DOUBLE,
+    "x"_a, "period"_a);
 
   m.def("continuous_traj", &continuous_traj,
     SAMPLEDTRAJ_DOUBLE_CONTINUOUS_TRAJ_CONST_SAMPLEDTRAJ_DOUBLE_REF,
